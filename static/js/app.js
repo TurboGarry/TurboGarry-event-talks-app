@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const refreshBtn = document.getElementById('refresh-btn');
     const refreshIcon = document.getElementById('refresh-icon');
     const exportCsvBtn = document.getElementById('export-csv-btn');
+    const themeToggle = document.getElementById('theme-toggle');
     const searchInput = document.getElementById('search-input');
     const clearSearchBtn = document.getElementById('clear-search');
     const typeFilter = document.getElementById('type-filter');
@@ -54,6 +55,26 @@ document.addEventListener('DOMContentLoaded', () => {
     clearSearchBtn.addEventListener('click', clearSearch);
     typeFilter.addEventListener('change', applyFiltersAndSort);
     sortFilter.addEventListener('change', applyFiltersAndSort);
+
+    // Theme Switch logic
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        themeToggle.checked = true;
+        document.body.classList.add('light-theme');
+    } else {
+        themeToggle.checked = false;
+        document.body.classList.remove('light-theme');
+    }
+
+    themeToggle.addEventListener('change', () => {
+        if (themeToggle.checked) {
+            document.body.classList.add('light-theme');
+            localStorage.setItem('theme', 'light');
+        } else {
+            document.body.classList.remove('light-theme');
+            localStorage.setItem('theme', 'dark');
+        }
+    });
 
     // Modal actions
     closeModalBtn.addEventListener('click', closeComposer);
