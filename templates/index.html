@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Explorer & Tweet Composer</title>
+    <!-- Google Fonts: Inter and Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="dark-theme">
+    <div class="stars-overlay"></div>
+    <div class="glow-bg"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-server"></i>
+                    <i class="fa-solid fa-cloud-bolt sub-icon"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>BigQuery <span>Release Explorer</span></h1>
+                    <p>Track updates & compose instant insights</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button id="refresh-btn" class="btn btn-primary" title="Fetch fresh release notes">
+                    <span class="btn-icon-wrapper">
+                        <i class="fa-solid fa-arrows-rotate" id="refresh-icon"></i>
+                    </span>
+                    <span class="btn-text">Refresh Feed</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Overview Banner -->
+        <section class="stats-overview animate-fade-in">
+            <div class="stat-card">
+                <div class="stat-icon feature-glow"><i class="fa-solid fa-star"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-features">0</span>
+                    <span class="stat-label">Features</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon issue-glow"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-issues">0</span>
+                    <span class="stat-label">Issues & Fixes</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon general-glow"><i class="fa-solid fa-circle-info"></i></div>
+                <div class="stat-info">
+                    <span class="stat-value" id="stat-total">0</span>
+                    <span class="stat-label">Total Updates</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Control Bar (Filter & Search) -->
+        <section class="control-panel animate-fade-in">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Search releases by keyword (e.g. 'Gemini', 'quota')...">
+                <button id="clear-search" class="clear-btn" style="display: none;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="filter-controls">
+                <div class="select-wrapper">
+                    <i class="fa-solid fa-filter select-icon"></i>
+                    <select id="type-filter">
+                        <option value="all">All Types</option>
+                        <!-- Dynamic options added in JS -->
+                    </select>
+                </div>
+                
+                <div class="select-wrapper">
+                    <i class="fa-solid fa-arrow-down-wide-short select-icon"></i>
+                    <select id="sort-filter">
+                        <option value="desc">Newest First</option>
+                        <option value="asc">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+            <!-- Loading Indicator -->
+            <div id="loading-state" class="state-container">
+                <div class="spinner-wrapper">
+                    <div class="double-bounce1"></div>
+                    <div class="double-bounce2"></div>
+                </div>
+                <p>Retrieving release notes from BigQuery Feed...</p>
+            </div>
+
+            <!-- Error State -->
+            <div id="error-state" class="state-container error-state" style="display: none;">
+                <div class="error-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                <h3>Failed to Load Feed</h3>
+                <p id="error-message">An unknown error occurred while retrieving updates.</p>
+                <button id="retry-btn" class="btn btn-secondary"><i class="fa-solid fa-arrows-rotate"></i> Retry</button>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="state-container" style="display: none;">
+                <div class="empty-icon"><i class="fa-solid fa-box-open"></i></div>
+                <h3>No Matching Updates</h3>
+                <p>Try refining your search queries or filter selections.</p>
+            </div>
+
+            <!-- Release Notes Grid -->
+            <div id="releases-grid" class="releases-grid" style="display: none;">
+                <!-- Cards injected by JS -->
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>BigQuery Release Notes RSS Web Application • Developed with Flask & Vanilla Tech Stack</p>
+        </footer>
+    </div>
+
+    <!-- Twitter Composer Modal -->
+    <div id="tweet-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <h2>Compose Tweet</h2>
+                </div>
+                <button class="modal-close" id="close-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="selected-note-preview">
+                    <div class="preview-badge" id="modal-note-badge">Feature</div>
+                    <div class="preview-date" id="modal-note-date">June 15, 2026</div>
+                    <p class="preview-text" id="modal-note-text">Selected note preview details go here...</p>
+                </div>
+                
+                <div class="tweet-composer-area">
+                    <label for="tweet-textarea">Customize your post:</label>
+                    <textarea id="tweet-textarea" rows="6" placeholder="What's happening?"></textarea>
+                    
+                    <div class="tweet-composer-footer">
+                        <div class="char-counter-wrapper">
+                            <svg class="progress-ring" width="36" height="36">
+                                <circle class="progress-ring__circle-bg" stroke="rgba(255,255,255,0.1)" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                                <circle class="progress-ring__circle" id="char-progress-circle" stroke="#3b82f6" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                            </svg>
+                            <span id="char-counter">280</span>
+                        </div>
+                        
+                        <div class="composer-actions">
+                            <button id="modal-cancel-btn" class="btn btn-secondary-text">Cancel</button>
+                            <button id="post-tweet-btn" class="btn btn-tweet">
+                                <i class="fa-brands fa-x-twitter"></i> Post to X
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
