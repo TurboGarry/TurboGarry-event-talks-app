@@ -53,6 +53,12 @@ body.light-theme .glow-bg {
     opacity: 0.35;
 }
 
+body.light-theme .logo-text h1 {
+    background: none;
+    -webkit-text-fill-color: #000000;
+    color: #000000;
+}
+
 /* Light Theme Modal Overrides */
 body.light-theme .modal-container {
     background: #ffffff;
