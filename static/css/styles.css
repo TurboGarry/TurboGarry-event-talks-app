@@ -239,6 +239,12 @@ body {
     gap: 1.5rem;
 }
 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
 .header-logo {
     display: flex;
     align-items: center;
