@@ -737,6 +737,12 @@ body {
     color: var(--text-primary);
 }
 
+.card-footer-actions {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+}
+
 /* Modal Overlay & Styling */
 .modal-overlay {
     position: fixed;
@@ -950,6 +956,9 @@ body {
     }
     .header-actions {
         width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
     }
     .header-actions .btn {
         width: 100%;

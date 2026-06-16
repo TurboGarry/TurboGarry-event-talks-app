@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // DOM Elements
     const refreshBtn = document.getElementById('refresh-btn');
     const refreshIcon = document.getElementById('refresh-icon');
+    const exportCsvBtn = document.getElementById('export-csv-btn');
     const searchInput = document.getElementById('search-input');
     const clearSearchBtn = document.getElementById('clear-search');
     const typeFilter = document.getElementById('type-filter');
@@ -47,6 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Event Listeners
     refreshBtn.addEventListener('click', () => fetchReleases(true));
     retryBtn.addEventListener('click', () => fetchReleases(true));
+    exportCsvBtn.addEventListener('click', exportToCSV);
     
     searchInput.addEventListener('input', handleSearchInput);
     clearSearchBtn.addEventListener('click', clearSearch);
@@ -262,9 +264,14 @@ document.addEventListener('DOMContentLoaded', () => {
                         <i class="fa-solid fa-arrow-up-right-from-square"></i> docs.cloud.google.com
                     </a>
                     
-                    <button class="btn btn-secondary btn-tweet-trigger" title="Tweet this update">
-                        <i class="fa-brands fa-x-twitter"></i> Tweet
-                    </button>
+                    <div class="card-footer-actions">
+                        <button class="btn btn-secondary btn-copy-trigger" title="Copy update text to clipboard">
+                            <i class="fa-regular fa-copy"></i> Copy
+                        </button>
+                        <button class="btn btn-secondary btn-tweet-trigger" title="Tweet this update">
+                            <i class="fa-brands fa-x-twitter"></i> Tweet
+                        </button>
+                    </div>
                 </div>
             `;
 
@@ -273,6 +280,13 @@ document.addEventListener('DOMContentLoaded', () => {
             checkbox.addEventListener('click', (e) => {
                 e.stopPropagation();
                 toggleCardSelection(release.id);
+            });
+
+            // Setup Copy Button click handler
+            const copyBtn = card.querySelector('.btn-copy-trigger');
+            copyBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                copyTextToClipboard(release.text, copyBtn);
             });
 
             // Setup Tweet Button click handler
@@ -462,5 +476,70 @@ document.addEventListener('DOMContentLoaded', () => {
     function showError(msg) {
         errorMessage.textContent = msg;
         showState('error');
+    }
+
+    // Copy text to clipboard with micro-interaction feedback
+    async function copyTextToClipboard(text, button) {
+        try {
+            await navigator.clipboard.writeText(text);
+            
+            // Temporary visual feedback
+            const originalHTML = button.innerHTML;
+            button.innerHTML = '<i class="fa-solid fa-check" style="color: var(--color-feature);"></i> Copied!';
+            button.classList.add('copied');
+            
+            setTimeout(() => {
+                button.innerHTML = originalHTML;
+                button.classList.remove('copied');
+            }, 2000);
+        } catch (err) {
+            console.error('Failed to copy text: ', err);
+            alert('Failed to copy to clipboard.');
+        }
+    }
+
+    // Export current filtered & sorted list of release notes to CSV
+    function exportToCSV() {
+        if (!filteredReleases || filteredReleases.length === 0) {
+            alert('There are no release notes available to export.');
+            return;
+        }
+
+        const headers = ['Date', 'Type', 'Description', 'Link'];
+        const rows = [headers];
+
+        filteredReleases.forEach(item => {
+            rows.push([
+                item.date,
+                item.type || 'General',
+                item.text,
+                item.link
+            ]);
+        });
+
+        // Generate CSV string content
+        const csvContent = rows.map(row => 
+            row.map(val => {
+                // Escape double quotes and surround in quotes
+                const escaped = (val || '').toString().replace(/"/g, '""');
+                return `"${escaped}"`;
+            }).join(',')
+        ).join('\n');
+
+        // Create blob and trigger download
+        try {
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `bigquery_release_notes_export_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        } catch (error) {
+            console.error('CSV Export Error: ', error);
+            alert('An error occurred during CSV export.');
+        }
     }
 });
